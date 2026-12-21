@@ -151,9 +151,8 @@ Image tag  : ${env.TAG}"""
                         --from-file=monitoring/microshop-dashboard.json --dry-run=client -o yaml \
                       | kubectl label --local -f - grafana_dashboard=1 -o yaml | kubectl apply -f -
                     kubectl -n monitoring get pods,svc
-                    echo "Grafana    : http://$(minikube ip):30300  (user admin, password below)"
+                    echo "Grafana    : http://$(minikube ip):30300  (read-only without login; admin password: kubectl -n monitoring get secret mon-grafana -o jsonpath='{.data.admin-password}' | base64 -d)"
                     echo "Prometheus : http://$(minikube ip):30090"
-                    kubectl -n monitoring get secret mon-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
                 '''
             }
         }

@@ -75,10 +75,10 @@ Also: `kubectl -n microshop get hpa -w`, and the Grafana panels *Orders replicas
 
 **2. Performance before vs after scaling.**
 ```bash
-kubectl -n microshop delete -f k8s/35-orders-hpa.yaml && kubectl -n microshop scale deploy orders --replicas=1
+kubectl delete -f k8s/35-orders-hpa.yaml -f k8s/45-frontend-hpa.yaml && kubectl -n microshop scale deploy orders frontend --replicas=1
 scripts/load-test.sh noscale-normal 10 3
 scripts/load-test.sh noscale-high 60 3
-kubectl apply -f k8s/35-orders-hpa.yaml && sleep 60
+kubectl apply -f k8s/35-orders-hpa.yaml -f k8s/45-frontend-hpa.yaml && sleep 60
 scripts/load-test.sh hpa-normal 10 3
 scripts/load-test.sh hpa-high 60 3
 python3 scripts/compare.py results/noscale-*_stats.csv results/hpa-*_stats.csv
