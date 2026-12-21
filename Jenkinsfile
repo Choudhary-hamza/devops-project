@@ -172,8 +172,11 @@ Image tag  : ${env.TAG}"""
                     docker images -q --filter "reference=$REGISTRY/microshop-*" | sort -u | xargs -r docker rmi -f
                     kubectl delete namespace $NS --ignore-not-found --wait=true   # Deployments, Services, HPA, PVC, Secret
                     kubectl delete pv postgres-pv --ignore-not-found
-                    helm uninstall mon -n monitoring --wait || true
-                    kubectl delete namespace monitoring --ignore-not-found
+                    # delete operator-managed objects while the operator still runs: if the operator goes
+                    # first, their finalizers are never cleared and the namespace stays "Terminating" forever
+                    kubectl -n monitoring delete prometheuses,servicemonitors --all --ignore-not-found --wait=true --timeout=120s || true
+                    helm uninstall mon -n monitoring --wait --timeout 5m || true
+                    kubectl delete namespace monitoring --ignore-not-found --timeout=180s || true
                     docker ps -a; docker images; kubectl get all -A | head -40
                 '''
             }
