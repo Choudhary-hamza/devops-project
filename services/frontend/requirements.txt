@@ -1,0 +1,4 @@
+flask==3.1.*
+gunicorn==23.*
+prometheus-flask-exporter==0.23.*
+requests==2.32.*

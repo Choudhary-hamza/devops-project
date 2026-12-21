@@ -1,0 +1,65 @@
+# Database: credentials, persistent storage (PV + PVC), Deployment, internal Service
+apiVersion: v1
+kind: Secret
+metadata: {name: db-secret, namespace: microshop}
+type: Opaque
+stringData:
+  POSTGRES_USER: shop
+  POSTGRES_PASSWORD: shop-lab-pass
+  POSTGRES_DB: shop
+  DATABASE_URL: postgresql://shop:shop-lab-pass@postgres:5432/shop
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: postgres-pv
+  labels: {app: postgres}
+spec:
+  storageClassName: manual
+  capacity: {storage: 1Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath: {path: /data/microshop-postgres, type: DirectoryOrCreate}   # Minikube keeps /data across restarts
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: postgres-pvc, namespace: microshop}
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+  selector: {matchLabels: {app: postgres}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: postgres, namespace: microshop, labels: {app: postgres}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one pod may own the volume at a time
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom: [{secretRef: {name: db-secret}}]
+          env: [{name: PGDATA, value: /var/lib/postgresql/data/pgdata}]
+          ports: [{containerPort: 5432}]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, shop]}
+            periodSeconds: 5
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: postgres-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: microshop}
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432, targetPort: 5432}]

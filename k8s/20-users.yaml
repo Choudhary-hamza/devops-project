@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: users, namespace: microshop, labels: {app: users}}
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}   # never drop below 2 ready pods
+  selector: {matchLabels: {app: users}}
+  template:
+    metadata: {labels: {app: users}}
+    spec:
+      containers:
+        - name: users
+          image: DOCKERHUB_USER/microshop-users:IMAGE_TAG
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: db-secret, key: DATABASE_URL}}
+          ports: [{name: http, containerPort: 5000}]
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe: {httpGet: {path: /health, port: http}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 20, periodSeconds: 10, timeoutSeconds: 5}
+          lifecycle: {preStop: {exec: {command: [sleep, "5"]}}}   # let the Service drop us before we stop
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: users
+  namespace: microshop
+  labels: {app: users, app.kubernetes.io/part-of: microshop}
+spec:
+  selector: {app: users}
+  ports: [{name: http, port: 5000, targetPort: http}]

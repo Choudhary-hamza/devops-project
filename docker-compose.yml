@@ -1,0 +1,36 @@
+# Runs the whole app with Docker only. Used by the Jenkins functional-test stage
+# and for local runs:  docker compose up --build   ->  http://localhost:5000
+x-db-url: &db postgresql://shop:shop@db:5432/shop
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "shop"]
+      interval: 3s
+      retries: 20
+
+  users:
+    image: ${REGISTRY:-local}/microshop-users:${TAG:-latest}
+    build: ./services/users
+    environment: {DATABASE_URL: *db}
+    depends_on: {db: {condition: service_healthy}}
+
+  orders:
+    image: ${REGISTRY:-local}/microshop-orders:${TAG:-latest}
+    build: ./services/orders
+    environment: {DATABASE_URL: *db, USERS_URL: "http://users:5000"}
+    depends_on: {db: {condition: service_healthy}}
+
+  frontend:
+    image: ${REGISTRY:-local}/microshop-frontend:${TAG:-latest}
+    build: ./services/frontend
+    environment: {USERS_URL: "http://users:5000", ORDERS_URL: "http://orders:5000"}
+    ports: ["${FRONTEND_PORT:-5000}:5000"]
+    depends_on: [users, orders]
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    shm_size: 2g
+    profiles: [test]

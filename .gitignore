@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results.xml
+tests/functional/results.xml
+tests/functional/report.html
+tests/functional/screenshots/
+compose-logs.txt
+results/
+~$*.docx
+Lab Project_final1.docx
