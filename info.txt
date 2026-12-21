@@ -1,0 +1,7 @@
+so this the github access "echo "# devops-project" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/Choudhary-hamza/devops-project.git
+git push -u origin main"    and this is the ipv4 of the ec2 54.82.24.3 and this is the pem key "C:\Users\hamza\Downloads\devops-final.pem"  adn the my docker username is chaudary138

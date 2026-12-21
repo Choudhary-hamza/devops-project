@@ -4,7 +4,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'DOCKERHUB_USER', defaultValue: 'CHANGE_ME', description: 'DockerHub username (images go to <user>/microshop-*)')
+        string(name: 'DOCKERHUB_USER', defaultValue: 'chaudary138', description: 'DockerHub username (images go to <user>/microshop-*)')
         string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '30', description: 'Time to run the demos before cleanup starts')
         booleanParam(name: 'CLEANUP', defaultValue: true, description: 'Untick to keep the app running after the build (e.g. before a rolling-update demo)')
     }
