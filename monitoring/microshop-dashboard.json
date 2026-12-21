@@ -56,7 +56,7 @@
   },
   {
    "type": "stat",
-   "title": "Orders replicas (HPA)",
+   "title": "HPA replicas (current / desired)",
    "datasource": {
     "type": "prometheus",
     "uid": "${datasource}"
@@ -81,7 +81,7 @@
       "uid": "${datasource}"
      },
      "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"microshop\"}",
-     "legendFormat": "current"
+     "legendFormat": "{{horizontalpodautoscaler}} current"
     },
     {
      "refId": "B",
@@ -90,7 +90,7 @@
       "uid": "${datasource}"
      },
      "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"microshop\"}",
-     "legendFormat": "desired"
+     "legendFormat": "{{horizontalpodautoscaler}} desired"
     }
    ],
    "id": 2
